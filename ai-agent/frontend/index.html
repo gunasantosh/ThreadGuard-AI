@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Operations Agent</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h1>AIOps Agent</h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-level="L1">L1 Dashboard</button>
+                <button class="nav-item" data-level="L2">L2 Dashboard</button>
+                <button class="nav-item" data-level="L3">L3 Dashboard</button>
+                <button class="nav-item" data-level="ALL">Audit Log</button>
+                <button class="nav-item" data-level="SETTINGS">Settings</button>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="topbar">
+                <h2 id="current-view-title">L1 Dashboard</h2>
+                <div class="status-indicator">
+                    <span class="pulsing-dot"></span> Live Monitoring
+                </div>
+            </header>
+            
+            <div class="dashboard-content" id="dashboard-content">
+                <!-- Content will be injected here via JS -->
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

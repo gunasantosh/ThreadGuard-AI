@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Application Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --text-main: #333;
+            --card-bg: #fff;
+            --primary: #4a90e2;
+            --success: #2ecc71;
+            --warning: #f1c40f;
+            --danger: #e74c3c;
+            --normal: #95a5a6;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .module-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .module-title {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+        }
+
+        /* Status Colors */
+        .status-normal { background-color: var(--success); }
+        .status-slow { background-color: var(--warning); color: #333; }
+        .status-stuck { background-color: var(--danger); }
+        .status-error { background-color: #8e44ad; }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn:hover { opacity: 0.9; }
+        
+        .btn-normal { background-color: var(--success); color: white; }
+        .btn-slow { background-color: var(--warning); color: #333; }
+        .btn-stuck { background-color: var(--danger); color: white; }
+        .btn-error { background-color: #8e44ad; color: white; }
+        .btn-restart { 
+            grid-column: 1 / -1; 
+            background-color: var(--normal); 
+            color: white;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Demo Application Admin</h1>
+        <p>Manually control the state of application modules to simulate incidents.</p>
+    </div>
+
+    <div class="modules-grid" id="modules-list">
+        <!-- populated via JS -->
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+
+        async function fetchState() {
+            const res = await fetch(`${API_BASE}/api/state`);
+            const data = await res.json();
+            renderModules(data);
+        }
+
+        function renderModules(modules) {
+            const grid = document.getElementById('modules-list');
+            grid.innerHTML = '';
+            
+            for (const [modName, details] of Object.entries(modules)) {
+                const statusStr = details.status.toLowerCase();
+                const card = document.createElement('div');
+                card.className = 'module-card';
+                card.innerHTML = `
+                    <div class="module-header">
+                        <span class="module-title">${modName}</span>
+                        <span class="status-badge status-${statusStr}">${statusStr}</span>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-normal" onclick="triggerMode('${modName}', 'normal')">Set Normal</button>
+                        <button class="btn btn-slow" onclick="triggerMode('${modName}', 'slow')">Set Slow</button>
+                        <button class="btn btn-stuck" onclick="triggerMode('${modName}', 'stuck')">Trigger Stuck</button>
+                        <button class="btn btn-error" onclick="triggerMode('${modName}', 'error')">Trigger Error</button>
+                        <button class="btn btn-restart" onclick="restartModule('${modName}')">Restart (API)</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        async function triggerMode(modName, mode) {
+            await fetch(`${API_BASE}/api/${modName}?mode=${mode}`);
+            fetchState();
+        }
+
+        async function restartModule(modName) {
+            await fetch(`${API_BASE}/restart?module=${modName}`, { method: 'POST' });
+            fetchState();
+        }
+
+        // Poll state
+        fetchState();
+        setInterval(fetchState, 2000);
+    </script>
+</body>
+</html>
